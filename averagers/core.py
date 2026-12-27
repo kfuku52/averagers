@@ -6,7 +6,6 @@ import ephem
 import numpy
 import pandas
 
-
 _METHOD_PARAMS = {
     "DH2006": ("CD", "CN"),
     "Diurnal3": ("C1", "C2", "C3"),
@@ -1168,7 +1167,10 @@ def _resolve_month_window(
 
     windows = spec.get("windows", (0, 1, 2, 3))
     if train.loc[:, fold_column].dropna().nunique() < 2:
-        return list(windows)[0]
+        try:
+            return next(iter(windows))
+        except StopIteration:
+            raise IndexError("windows must contain at least one value") from None
 
     smooth_window = None if kind == "monthly" else spec.get("smooth_window", 1)
     selection = select_month_window(
@@ -1564,7 +1566,7 @@ def cross_validate_estimates(
     metadata_keys = sorted({key for values in metric_metadata.values() for key in values})
     for key in metadata_keys:
         metrics.loc[:, key] = metrics.loc[:, "column"].map(
-            lambda column: metric_metadata.get(column, {}).get(key)
+            lambda column, key=key: metric_metadata.get(column, {}).get(key)
         )
     if selected_windows:
         out.attrs["selected_windows"] = selected_windows

@@ -1,3 +1,4 @@
+from ._version import __version__
 from .core import (
     cross_validate_estimates,
     get_average_temperature,
@@ -23,7 +24,6 @@ from .core import (
     smooth_month_params,
 )
 from .data import fetch_power_daily_temperature
-from ._version import __version__
 
 __all__ = [
     "__version__",

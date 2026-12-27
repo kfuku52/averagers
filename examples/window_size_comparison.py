@@ -5,7 +5,6 @@ import pandas as pd
 
 import averagers
 
-
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "window_size_comparison.png"
 WINDOW_SIZES = [0, 1, 2, 3]

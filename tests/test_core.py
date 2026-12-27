@@ -9,7 +9,7 @@ import averagers
 
 
 def test_version_is_exposed():
-    assert averagers.__version__ == "0.2.1"
+    assert averagers.__version__ == "0.2.2"
     try:
         installed_version = version("averagers")
     except PackageNotFoundError:
@@ -472,6 +472,41 @@ def test_smooth_month_params_wraps_across_year_boundary():
 
     assert numpy.isclose(smoothed["1"]["CD"], 0.5)
     assert numpy.isclose(smoothed["1"]["CN"], 0.7)
+
+
+def test_monthly_auto_uses_first_window_with_one_training_year():
+    df = pandas.DataFrame(
+        {
+            "Year": [2020, 2020, 2021, 2021],
+            "Month": [1, 2, 1, 2],
+            "Min": [5.0, 6.0, 5.5, 6.5],
+            "Max": [15.0, 16.0, 15.5, 16.5],
+            "Min_next": [5.5, 6.5, 6.0, 7.0],
+            "Sunset_nondimensional": [0.60, 0.65, 0.62, 0.67],
+        }
+    )
+    df["Ave"] = averagers.get_average_temperature(
+        df, {"CD": 0.5, "CN": 0.25}, method="DH2006"
+    )
+    spec = {
+        "column": "Ave_auto",
+        "kind": "monthly",
+        "method": "DH2006",
+        "window_size": "auto",
+        "windows": [1, 0],
+        "optimizer": "least_squares",
+    }
+
+    predictions, metrics = averagers.cross_validate_estimates(df, specs=[spec])
+
+    assert predictions.attrs["selected_windows"]["Ave_auto"] == {2020: 1, 2021: 1}
+    numpy.testing.assert_allclose(predictions["Ave_auto"], df["Ave"])
+    assert metrics.loc[0, "kind"] == "monthly"
+    assert metrics.loc[0, "method"] == "DH2006"
+    assert metrics.loc[0, "window_size"] == "auto"
+
+    with pytest.raises(IndexError):
+        averagers.cross_validate_estimates(df, specs=[{**spec, "windows": []}])
 
 
 def test_cross_validate_estimates_and_select_month_window():

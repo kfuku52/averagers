@@ -5,7 +5,6 @@ import pandas as pd
 
 import averagers
 
-
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "example_plot.png"
 

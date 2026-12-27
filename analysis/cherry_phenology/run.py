@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reproduce the averagers x JMA cherry-flowering pilot analysis.
 
 This is a feasibility study rather than a biological flowering model.  It asks
@@ -23,9 +22,6 @@ import pandas as pd
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPOSITORY_ROOT))
-
-import averagers  # noqa: E402
-
 
 DEFAULT_CACHE_DIR = REPOSITORY_ROOT / ".cache" / "cherry_phenology"
 DEFAULT_OUTPUT_DIR = REPOSITORY_ROOT / "report" / "cherry_phenology"
@@ -177,6 +173,8 @@ def load_coordinates(raw_dir: Path) -> pd.DataFrame:
 
 
 def reconstruct_station(row: pd.Series, power_cache_dir: Path) -> pd.DataFrame:
+    import averagers
+
     print(f"Fetching and fitting {row['Station_en']}", flush=True)
     weather = averagers.fetch_power_daily_temperature(
         start_date=f"{START_YEAR}-01-02",
@@ -500,8 +498,8 @@ def main() -> None:
             "stations": int(phenology["Station"].nunique()),
             "year_start": START_YEAR,
             "year_end": END_YEAR,
-            "phenology_records": int(len(phenology)),
-            "temperature_days_complete": int(len(weather)),
+            "phenology_records": len(phenology),
+            "temperature_days_complete": len(weather),
             "temperature_reference": "NASA POWER T2M",
             "validation": "leave-one-year-out",
             "bootstrap_replicates": args.bootstrap,

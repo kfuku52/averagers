@@ -1,13 +1,12 @@
 import hashlib
 import json
-from pathlib import Path
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 import pandas
-
 
 POWER_DAILY_POINT_URL = "https://power.larc.nasa.gov/api/temporal/daily/point"
 POWER_TEMPERATURE_PARAMETERS = ("T2M_MIN", "T2M_MAX", "T2M")
